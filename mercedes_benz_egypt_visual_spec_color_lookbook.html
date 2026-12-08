@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mercedes-Benz Egypt | Showroom Photo Search</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        mb: {
+                            bg: '#0A0A0C',
+                            card: '#141418',
+                            elevated: '#1C1C22',
+                            border: '#272730',
+                            cyan: '#00ADEF',
+                            silver: '#E5E7EB',
+                            muted: '#8E8E9A'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0A0A0C;
+            color: #F3F4F6;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Smooth Card Hover & Active Touch States */
+        .photo-card {
+            transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), border-color 0.2s ease;
+        }
+        .photo-card:hover {
+            border-color: rgba(0, 173, 239, 0.45);
+        }
+        .photo-card:active {
+            transform: scale(0.985);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-mb-cyan selection:text-black">
+
+    <!-- Minimalist Sticky Top Bar + Spotlight Search -->
+    <header class="sticky top-0 z-30 bg-mb-bg/92 backdrop-blur-xl border-b border-mb-border">
+        <div class="max-w-5xl mx-auto px-4 pt-3 pb-3 space-y-3">
+            
+            <!-- Brand Header + Primary "+ Add Photos" Action -->
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <!-- Inline SVG Mercedes-Benz Star -->
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-b from-gray-200 to-gray-500 p-[1.5px] flex-shrink-0">
+                        <div class="w-full h-full rounded-full bg-mb-bg flex items-center justify-center">
+                            <svg class="w-5 h-5 text-gray-100" viewBox="0 0 100 100" fill="none">
+                                <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="5"/>
+                                <path d="M50 7L57.5 45.5L88.5 72.5L50 55.5L11.5 72.5L42.5 45.5L50 7Z" fill="currentColor"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div>
+                        <h1 class="text-sm sm:text-base font-semibold text-white tracking-tight leading-none">MB Egypt Photo Bank</h1>
+                        <p id="photo-counter-text" class="text-[11px] text-mb-muted mt-1">0 showroom photos saved</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <!-- Archive Backup / Restore Menu Button -->
+                    <button onclick="openArchiveModal()" class="p-2.5 rounded-xl bg-mb-card hover:bg-mb-elevated border border-mb-border text-gray-300 hover:text-white transition" title="Share / Backup Photo Bank">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+                        </svg>
+                    </button>
+
+                    <!-- Prominent Add Photos Button -->
+                    <button onclick="openUploadModal()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-mb-cyan hover:bg-sky-400 text-black font-bold text-xs sm:text-sm shadow-lg shadow-mb-cyan/15 transition active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        <span>Add Photos</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Google / Spotlight Instant Search Input -->
+            <div class="relative">
+                <svg class="w-5 h-5 text-mb-cyan absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input
+                    id="search-input"
+                    type="text"
+                    autofocus
+                    autocomplete="off"
+                    oninput="handleSearchInput(this.value)"
+                    placeholder='Try "cla180 with beige interior", "e200 sport graphite", "glc200 amg"...'
+                    class="w-full bg-mb-card border border-mb-border focus:border-mb-cyan rounded-2xl pl-11 pr-10 py-3.5 text-sm sm:text-base text-white placeholder-mb-muted outline-none shadow-inner transition"
+                >
+                <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-mb-elevated text-gray-400 hover:text-white">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 1-Tap Quick Filter Chips (Models + Popular Colors/Interiors) -->
+            <div id="quick-chips-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                <!-- Populated by JS -->
+            </div>
+
+        </div>
+    </header>
+
+    <!-- Main Instant Photo Grid -->
+    <main id="drop-zone" class="flex-1 max-w-5xl w-full mx-auto px-4 py-5">
+        <!-- Active Query Summary Strip -->
+        <div class="flex items-center justify-between mb-4">
+            <p id="results-status" class="text-xs font-medium text-mb-muted">Showing all photos</p>
+            <span class="text-[11px] text-gray-500 hidden sm:inline">Tip: Drag & drop photos anywhere to upload</span>
+        </div>
+
+        <!-- Photo Grid Container -->
+        <div id="photo-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Photo Cards Injected Here -->
+        </div>
+
+        <!-- Empty State (Zero Photos or No Matches) -->
+        <div id="empty-state" class="hidden py-16 px-4 text-center max-w-md mx-auto">
+            <div class="w-16 h-16 rounded-2xl bg-mb-card border border-mb-border mx-auto mb-4 flex items-center justify-center text-mb-cyan">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+            </div>
+            <h2 id="empty-title" class="text-base font-bold text-white mb-1">No matching photos found</h2>
+            <p id="empty-subtitle" class="text-xs text-mb-muted mb-5 leading-relaxed">
+                Upload your showroom or delivery bay photos and tag them in 5 seconds so anyone on the floor can find them instantly.
+            </p>
+            <div class="flex items-center justify-center gap-2.5">
+                <button id="empty-reset-btn" onclick="clearSearch()" class="hidden px-4 py-2.5 rounded-xl bg-mb-elevated border border-mb-border text-xs font-semibold text-white hover:bg-mb-border transition">
+                    Clear Search
+                </button>
+                <button onclick="openUploadModal()" class="px-4 py-2.5 rounded-xl bg-mb-cyan text-black text-xs font-bold hover:bg-sky-400 transition shadow-lg">
+                    + Upload Showroom Photos
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==========================================================
+         FAST TAG & UPLOAD MODAL
+         ========================================================== -->
+    <div id="upload-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-mb-card border-t sm:border border-mb-border rounded-t-3xl sm:rounded-2xl max-w-lg w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between px-5 py-4 border-b border-mb-border">
+                <div>
+                    <h2 class="text-base font-bold text-white">Add Showroom Photos</h2>
+                    <p class="text-[11px] text-mb-muted">Select photos & tap tags so they show up in instant search</p>
+                </div>
+                <button onclick="closeUploadModal()" class="p-2 rounded-xl bg-mb-elevated text-gray-400 hover:text-white">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Scrollable Tag Form -->
+            <div class="p-5 overflow-y-auto space-y-4">
+                
+                <!-- File Picker Box -->
+                <div>
+                    <label class="cursor-pointer flex flex-col items-center justify-center border-2 border-dashed border-mb-border hover:border-mb-cyan rounded-2xl p-4 bg-mb-bg/70 transition text-center">
+                        <svg class="w-7 h-7 text-mb-cyan mb-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span id="upload-file-label" class="text-xs font-semibold text-white">Tap to select photos from gallery or camera</span>
+                        <span class="text-[10px] text-mb-muted mt-0.5">Supports selecting multiple angles at once</span>
+                        <input type="file" id="modal-file-input" accept="image/*" multiple class="hidden" onchange="handleModalFilesSelected(event)">
+                    </label>
+                    <!-- Selected Thumbnails Preview -->
+                    <div id="modal-preview-strip" class="hidden flex items-center gap-2 overflow-x-auto no-scrollbar pt-2.5"></div>
+                </div>
+
+                <!-- 1. Model Pills -->
+                <div>
+                    <label class="text-[11px] font-semibold uppercase tracking-wider text-mb-muted block mb-1.5">Model</label>
+                    <div id="tag-model-pills" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- 2. Trim Pills -->
+                <div>
+                    <label class="text-[11px] font-semibold uppercase tracking-wider text-mb-muted block mb-1.5">Trim</label>
+                    <div id="tag-trim-pills" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- 3. Exterior Paint Pills -->
+                <div>
+                    <label class="text-[11px] font-semibold uppercase tracking-wider text-mb-muted block mb-1.5">Exterior Color</label>
+                    <div id="tag-exterior-pills" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- 4. Interior Upholstery Pills -->
+                <div>
+                    <label class="text-[11px] font-semibold uppercase tracking-wider text-mb-muted block mb-1.5">Interior Color</label>
+                    <div id="tag-interior-pills" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- 5. Optional Extra Keywords -->
+                <div>
+                    <label class="text-[11px] font-semibold uppercase tracking-wider text-mb-muted block mb-1.5">Extra Keywords (Optional)</label>
+                    <input type="text" id="tag-notes-input" placeholder="e.g. night package, sunlight, dashboard, rear" class="w-full bg-mb-bg border border-mb-border focus:border-mb-cyan rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-mb-muted outline-none">
+                </div>
+            </div>
+
+            <!-- Modal Footer Save Button -->
+            <div class="p-4 border-t border-mb-border bg-mb-bg/90">
+                <button id="save-photos-btn" onclick="saveTaggedPhotos()" class="w-full py-3 rounded-xl bg-mb-cyan hover:bg-sky-400 text-black font-bold text-sm shadow-lg transition active:scale-[0.99]">
+                    Save to Photo Bank
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================
+         FULLSCREEN LIGHTBOX WITH SWIPE / NEXT-PREV & SHARE
+         ========================================================== -->
+    <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-black/96 backdrop-blur-lg flex flex-col">
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between px-4 py-3 border-b border-white/10">
+            <span id="lightbox-counter" class="text-xs font-mono text-mb-muted">1 / 1</span>
+            <div class="flex items-center gap-2">
+                <button onclick="deleteActiveLightboxPhoto()" class="p-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 transition" title="Delete photo">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                </button>
+                <button onclick="closeLightbox()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Center Image Stage with Navigation Arrows -->
+        <div id="lightbox-touch-area" class="relative flex-1 flex items-center justify-center p-3 sm:p-6 overflow-hidden select-none">
+            <button onclick="navigateLightbox(-1)" class="hidden sm:flex absolute left-4 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white items-center justify-center backdrop-blur-md transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+
+            <img id="lightbox-img" src="" alt="Showroom Photo" class="max-h-full max-w-full object-contain rounded-xl shadow-2xl">
+
+            <button onclick="navigateLightbox(1)" class="hidden sm:flex absolute right-4 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white items-center justify-center backdrop-blur-md transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+
+        <!-- Bottom Caption & Direct Share / Save Bar -->
+        <div class="bg-mb-card/95 border-t border-white/10 px-4 py-3.5">
+            <div class="max-w-3xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <div id="lightbox-title" class="text-sm font-bold text-white"></div>
+                    <div id="lightbox-subtitle" class="text-xs text-mb-cyan mt-0.5"></div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="shareCurrentPhoto()" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-black font-bold text-xs transition active:scale-95">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                        </svg>
+                        <span>Send / Save Photo</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================
+         TEAM ARCHIVE BACKUP / IMPORT MODAL
+         ========================================================== -->
+    <div id="archive-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-mb-card border border-mb-border rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Share Photo Bank with Team</h3>
+                <button onclick="closeArchiveModal()" class="p-1.5 rounded-lg bg-mb-elevated text-gray-400 hover:text-white">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <p class="text-xs text-mb-muted leading-relaxed">
+                Export your tagged photo library as a single file and send it to fellow Product Experts or Sales Consultants on WhatsApp/AirDrop so they can load all your photos instantly.
+            </p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="exportArchive()" class="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-mb-cyan text-black font-bold text-xs hover:bg-sky-400 transition">
+                    <span>Export Backup</span>
+                </button>
+                <label class="cursor-pointer flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-mb-elevated hover:bg-mb-border border border-mb-border text-white font-semibold text-xs transition">
+                    <span>Import Backup</span>
+                    <input type="file" accept=".json" class="hidden" onchange="importArchive(event)">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Non-Blocking Toast Notification -->
+    <div id="toast-banner" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-2">
+        <div class="bg-mb-elevated border border-mb-cyan/50 text-white px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 text-xs font-medium">
+            <span class="w-2 h-2 rounded-full bg-mb-cyan"></span>
+            <span id="toast-message">Saved</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * MERCEDES-BENZ EGYPT — INSTANT SHOWROOM PHOTO SEARCH
+         * Ultra-fast natural keyword search + IndexedDB persistent photo bank
+         */
+
+        // ==========================================
+        // 1. EGYPTIAN MARKET TAG PRESETS
+        // ==========================================
+        const TAG_OPTIONS = {
+            models: ['GLC 200', 'CLA 180', 'CLA 200', 'E 200', 'C 180 / C 200'],
+            trims: ['Avantgarde (AVA)', 'AMG', 'Progressive', 'Sport', 'Premium'],
+            exteriors: [
+                { label: 'Obsidian Black (197)', hex: '#111317', aliases: 'black 197 obsidian' },
+                { label: 'Graphite Grey (831)', hex: '#383e47', aliases: 'graphite grey gray 831' },
+                { label: 'High-Tech Silver (922)', hex: '#aeb6c2', aliases: 'silver 922 high tech' },
+                { label: 'Opalite White (885)', hex: '#f1f3f5', aliases: 'white opalite 885 manufaktur' },
+                { label: 'Polar White (149)', hex: '#ffffff', aliases: 'white polar 149' },
+                { label: 'Spectral Blue (970)', hex: '#163b7a', aliases: 'blue spectral 970' },
+                { label: 'Alpine Grey (956)', hex: '#7d848d', aliases: 'alpine grey gray 956' },
+                { label: 'Selenite Grey (992)', hex: '#525963', aliases: 'selenite grey gray 992' },
+                { label: 'Emerald Green (989)', hex: '#0d3b2c', aliases: 'green emerald 989' }
+            ],
+            interiors: [
+                { label: 'Beige Interior', hex: '#dccbb1', aliases: 'beige macchiato cream light' },
+                { label: 'Sienna Brown', hex: '#7c3c20', aliases: 'sienna brown tan' },
+                { label: 'Tonka Brown', hex: '#633e28', aliases: 'tonka brown' },
+                { label: 'Black Interior', hex: '#1e2229', aliases: 'black dark microcut' },
+                { label: 'Red / Black', hex: '#991b1b', aliases: 'red black two tone' },
+                { label: 'Neva Grey', hex: '#9ca3af', aliases: 'neva grey gray' }
+            ]
+        };
+
+        const QUICK_CHIPS = [
+            { label: 'All', query: '' },
+            { label: 'GLC 200', query: 'glc200' },
+            { label: 'CLA 180', query: 'cla180' },
+            { label: 'CLA 200', query: 'cla200' },
+            { label: 'E 200', query: 'e200' },
+            { label: 'Beige Interior', query: 'beige' },
+            { label: 'Sienna Brown', query: 'sienna' },
+            { label: 'Black', query: 'black' },
+            { label: 'Graphite Grey', query: 'graphite' },
+            { label: 'White', query: 'white' },
+            { label: 'Spectral Blue', query: 'spectral' }
+        ];
+
+        // ==========================================
+        // 2. APPLICATION STATE
+        // ==========================================
+        let photosList = [];       // Array of photo objects from IndexedDB
+        let filteredPhotos = [];   // Currently matching photos
+        let searchQuery = '';
+        let lightboxIndex = 0;
+
+        // Upload Modal State
+        let pendingFiles = [];
+        let selectedTags = {
+            model: 'CLA 180',
+            trim: 'Progressive',
+            exterior: 'Polar White (149)',
+            interior: 'Beige Interior'
+        };
+
+        // ==========================================
+        // 3. INDEXEDDB STORAGE ENGINE
+        // ==========================================
+        const DB_NAME = 'MB_Egypt_Instant_Photos_V2';
+        const STORE_NAME = 'photos';
+        let db = null;
+
+        function initDB() {
+            return new Promise((resolve) => {
+                const req = indexedDB.open(DB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const database = e.target.result;
+                    if (!database.objectStoreNames.contains(STORE_NAME)) {
+                        database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                    }
+                };
+                req.onsuccess = (e) => {
+                    db = e.target.result;
+                    loadAllPhotos().then(resolve);
+                };
+                req.onerror = () => resolve();
+            });
+        }
+
+        function loadAllPhotos() {
+            return new Promise((resolve) => {
+                if (!db) return resolve();
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const store = tx.objectStore(STORE_NAME);
+                const req = store.getAll();
+                req.onsuccess = () => {
+                    // Sort newest first
+                    photosList = (req.result || []).sort((a, b) => b.createdAt - a.createdAt);
+                    resolve();
+                };
+                req.onerror = () => resolve();
+            });
+        }
+
+        function putPhotoRecord(record) {
+            return new Promise((resolve) => {
+                if (!db) return resolve();
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).put(record);
+                tx.oncomplete = () => resolve();
+            });
+        }
+
+        function deletePhotoRecord(id) {
+            return new Promise((resolve) => {
+                if (!db) return resolve();
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).delete(id);
+                tx.oncomplete = () => resolve();
+            });
+        }
+
+        // ==========================================
+        // 4. NATURAL FUZZY SEARCH ENGINE
+        // ==========================================
+        const STOP_WORDS = new Set(['with', 'and', 'the', 'in', 'on', 'for', 'a', 'an', 'car', 'color', 'exterior']);
+
+        function normalizeText(str) {
+            return (str || '')
+                .toLowerCase()
+                .replace(/[-_/()]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        // Builds a rich searchable string including compact model names (e.g. "cla180" + "cla 180")
+        function buildSearchIndex(photo) {
+            const extObj = TAG_OPTIONS.exteriors.find(e => e.label === photo.exterior);
+            const intObj = TAG_OPTIONS.interiors.find(i => i.label === photo.interior);
+
+            const rawCombined = [
+                photo.model,
+                photo.model.replace(/\s+/g, ''), // "cla180", "glc200", "e200"
+                photo.trim,
+                photo.trim.includes('Avantgarde') ? 'ava avantgarde' : '',
+                photo.exterior,
+                extObj ? extObj.aliases : '',
+                photo.interior,
+                intObj ? intObj.aliases : '',
+                photo.notes || ''
+            ].join(' ');
+
+            return normalizeText(rawCombined);
+        }
+
+        function runSearch() {
+            const cleanQuery = normalizeText(searchQuery);
+            const tokens = cleanQuery
+                .split(' ')
+                .filter(t => t.length > 0 && !STOP_WORDS.has(t));
+
+            if (tokens.length === 0) {
+                filteredPhotos = [...photosList];
+            } else {
+                filteredPhotos = photosList.filter(photo => {
+                    const haystack = photo.searchIndex || buildSearchIndex(photo);
+                    // Every meaningful token typed by the salesperson must match
+                    return tokens.every(token => haystack.includes(token));
+                });
+            }
+
+            renderQuickChips();
+            renderPhotoGrid();
+        }
+
+        function handleSearchInput(val) {
+            searchQuery = val;
+            document.getElementById('clear-search-btn').classList.toggle('hidden', val.trim().length === 0);
+            runSearch();
+        }
+
+        function applyChipQuery(q) {
+            searchQuery = q;
+            const input = document.getElementById('search-input');
+            input.value = q;
+            document.getElementById('clear-search-btn').classList.toggle('hidden', q.trim().length === 0);
+            runSearch();
+        }
+
+        function clearSearch() {
+            applyChipQuery('');
+            document.getElementById('search-input').focus();
+        }
+
+        // ==========================================
+        // 5. RENDERING UI (CHIPS & PHOTO GRID)
+        // ==========================================
+        function renderQuickChips() {
+            const bar = document.getElementById('quick-chips-bar');
+            const currentNorm = normalizeText(searchQuery);
+
+            bar.innerHTML = QUICK_CHIPS.map(chip => {
+                const isActive = currentNorm === normalizeText(chip.query);
+                return `
+                    <button onclick="applyChipQuery('${chip.query}')" class="px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition ${
+                        isActive
+                            ? 'bg-white text-black border-white font-semibold shadow'
+                            : 'bg-mb-card text-gray-300 border-mb-border hover:border-gray-500'
+                    }">
+                        ${chip.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderPhotoGrid() {
+            const grid = document.getElementById('photo-grid');
+            const emptyState = document.getElementById('empty-state');
+            const statusText = document.getElementById('results-status');
+            const counterText = document.getElementById('photo-counter-text');
+
+            counterText.textContent = `${photosList.length} showroom photo${photosList.length === 1 ? '' : 's'} saved`;
+
+            if (searchQuery.trim()) {
+                statusText.textContent = `${filteredPhotos.length} match${filteredPhotos.length === 1 ? '' : 'es'} for "${searchQuery.trim()}"`;
+            } else {
+                statusText.textContent = `Showing all ${filteredPhotos.length} photo${filteredPhotos.length === 1 ? '' : 's'}`;
+            }
+
+            if (filteredPhotos.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+
+                const resetBtn = document.getElementById('empty-reset-btn');
+                const emptyTitle = document.getElementById('empty-title');
+                const emptySub = document.getElementById('empty-subtitle');
+
+                if (photosList.length === 0) {
+                    resetBtn.classList.add('hidden');
+                    emptyTitle.textContent = 'Your Showroom Photo Bank is ready';
+                    emptySub.textContent = 'Tap "+ Add Photos" to upload your car photos and tag them by model, exterior color, and interior.';
+                } else {
+                    resetBtn.classList.remove('hidden');
+                    emptyTitle.textContent = `No photos matching "${searchQuery}"`;
+                    emptySub.textContent = 'Try a broader search term or tap "+ Add Photos" to upload this combination.';
+                }
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filteredPhotos.map((photo, idx) => {
+                const extObj = TAG_OPTIONS.exteriors.find(e => e.label === photo.exterior);
+                const intObj = TAG_OPTIONS.interiors.find(i => i.label === photo.interior);
+
+                return `
+                    <div onclick="openLightbox(${idx})" class="photo-card cursor-pointer bg-mb-card border border-mb-border rounded-2xl overflow-hidden shadow-lg flex flex-col">
+                        <!-- Image Aspect Frame -->
+                        <div class="relative aspect-[16/10] bg-black overflow-hidden">
+                            <img src="${photo.dataUrl}" alt="${photo.model} ${photo.exterior}" loading="lazy" class="w-full h-full object-cover">
+                            <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/75 backdrop-blur-md border border-white/10 text-[11px] font-bold text-white">
+                                ${photo.model} • ${photo.trim}
+                            </span>
+                        </div>
+
+                        <!-- Clean Tag Footer -->
+                        <div class="p-3 flex items-center justify-between gap-2">
+                            <div class="min-w-0 space-y-1">
+                                <div class="flex items-center gap-1.5 text-xs font-semibold text-gray-100 truncate">
+                                    <span class="w-3 h-3 rounded-full border border-white/30 flex-shrink-0" style="background:${extObj ? extObj.hex : '#555'}"></span>
+                                    <span class="truncate">${photo.exterior}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 text-[11px] text-mb-muted truncate">
+                                    <span class="w-3 h-3 rounded-sm border border-white/25 flex-shrink-0" style="background:${intObj ? intObj.hex : '#777'}"></span>
+                                    <span class="truncate">${photo.interior}${photo.notes ? ' • ' + photo.notes : ''}</span>
+                                </div>
+                            </div>
+
+                            <button onclick="event.stopPropagation(); sharePhotoByIndex(${idx})" class="p-2 rounded-xl bg-mb-elevated hover:bg-mb-border text-gray-300 hover:text-mb-cyan transition flex-shrink-0" title="Send / Save Photo">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 6. FAST UPLOAD & TAGGING MODAL
+        // ==========================================
+        function openUploadModal(preloadedFiles = null) {
+            renderTagPills();
+            if (preloadedFiles && preloadedFiles.length) {
+                pendingFiles = Array.from(preloadedFiles);
+                updateModalFilePreview();
+            } else {
+                pendingFiles = [];
+                document.getElementById('modal-file-input').value = '';
+                document.getElementById('upload-file-label').textContent = 'Tap to select photos from gallery or camera';
+                document.getElementById('modal-preview-strip').classList.add('hidden');
+            }
+            document.getElementById('upload-modal').classList.remove('hidden');
+        }
+
+        function closeUploadModal() {
+            document.getElementById('upload-modal').classList.add('hidden');
+        }
+
+        function handleModalFilesSelected(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+            pendingFiles = files;
+            updateModalFilePreview();
+        }
+
+        function updateModalFilePreview() {
+            const label = document.getElementById('upload-file-label');
+            const strip = document.getElementById('modal-preview-strip');
+            label.textContent = `${pendingFiles.length} photo${pendingFiles.length === 1 ? '' : 's'} ready to tag`;
+
+            strip.innerHTML = '';
+            strip.classList.remove('hidden');
+            pendingFiles.forEach(file => {
+                const url = URL.createObjectURL(file);
+                const img = document.createElement('img');
+                img.src = url;
+                img.className = 'w-16 h-12 object-cover rounded-lg border border-mb-border flex-shrink-0';
+                strip.appendChild(img);
+            });
+        }
+
+        function renderTagPills() {
+            // Model Pills
+            document.getElementById('tag-model-pills').innerHTML = TAG_OPTIONS.models.map(m => `
+                <button type="button" onclick="selectedTags.model='${m}'; renderTagPills();" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                    selectedTags.model === m ? 'bg-mb-cyan text-black border-mb-cyan' : 'bg-mb-bg text-gray-300 border-mb-border'
+                }">${m}</button>
+            `).join('');
+
+            // Trim Pills
+            document.getElementById('tag-trim-pills').innerHTML = TAG_OPTIONS.trims.map(t => `
+                <button type="button" onclick="selectedTags.trim='${t}'; renderTagPills();" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                    selectedTags.trim === t ? 'bg-white text-black border-white' : 'bg-mb-bg text-gray-300 border-mb-border'
+                }">${t}</button>
+            `).join('');
+
+            // Exterior Pills
+            document.getElementById('tag-exterior-pills').innerHTML = TAG_OPTIONS.exteriors.map(ext => `
+                <button type="button" onclick="selectedTags.exterior='${ext.label}'; renderTagPills();" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border transition ${
+                    selectedTags.exterior === ext.label ? 'bg-mb-elevated text-white border-mb-cyan' : 'bg-mb-bg text-gray-300 border-mb-border'
+                }">
+                    <span class="w-3 h-3 rounded-full border border-white/30" style="background:${ext.hex}"></span>
+                    <span>${ext.label}</span>
+                </button>
+            `).join('');
+
+            // Interior Pills
+            document.getElementById('tag-interior-pills').innerHTML = TAG_OPTIONS.interiors.map(intItem => `
+                <button type="button" onclick="selectedTags.interior='${intItem.label}'; renderTagPills();" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border transition ${
+                    selectedTags.interior === intItem.label ? 'bg-mb-elevated text-white border-mb-cyan' : 'bg-mb-bg text-gray-300 border-mb-border'
+                }">
+                    <span class="w-3 h-3 rounded-sm border border-white/30" style="background:${intItem.hex}"></span>
+                    <span>${intItem.label}</span>
+                </button>
+            `).join('');
+        }
+
+        function compressImage(file, maxDim = 1440, quality = 0.84) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function saveTaggedPhotos() {
+            if (!pendingFiles.length) {
+                showToast('Please select at least 1 photo first');
+                return;
+            }
+
+            const btn = document.getElementById('save-photos-btn');
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+
+            const notes = document.getElementById('tag-notes-input').value.trim();
+
+            for (const file of pendingFiles) {
+                try {
+                    const dataUrl = await compressImage(file);
+                    const record = {
+                        id: 'mb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                        model: selectedTags.model,
+                        trim: selectedTags.trim,
+                        exterior: selectedTags.exterior,
+                        interior: selectedTags.interior,
+                        notes,
+                        dataUrl,
+                        createdAt: Date.now()
+                    };
+                    record.searchIndex = buildSearchIndex(record);
+                    await putPhotoRecord(record);
+                    photosList.unshift(record);
+                } catch (err) {
+                    console.error('Failed saving image:', err);
+                }
+            }
+
+            btn.disabled = false;
+            btn.textContent = 'Save to Photo Bank';
+            document.getElementById('tag-notes-input').value = '';
+            closeUploadModal();
+            runSearch();
+            showToast(`Added ${pendingFiles.length} photo${pendingFiles.length === 1 ? '' : 's'}!`);
+            pendingFiles = [];
+        }
+
+        // ==========================================
+        // 7. FULLSCREEN LIGHTBOX & WHATSAPP SHARE
+        // ==========================================
+        function openLightbox(index) {
+            lightboxIndex = index;
+            updateLightboxView();
+            document.getElementById('lightbox-modal').classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox-modal').classList.add('hidden');
+        }
+
+        function navigateLightbox(step) {
+            if (!filteredPhotos.length) return;
+            lightboxIndex = (lightboxIndex + step + filteredPhotos.length) % filteredPhotos.length;
+            updateLightboxView();
+        }
+
+        function updateLightboxView() {
+            const photo = filteredPhotos[lightboxIndex];
+            if (!photo) return;
+            document.getElementById('lightbox-img').src = photo.dataUrl;
+            document.getElementById('lightbox-counter').textContent = `${lightboxIndex + 1} / ${filteredPhotos.length}`;
+            document.getElementById('lightbox-title').textContent = `${photo.model} — ${photo.trim}`;
+            document.getElementById('lightbox-subtitle').textContent = `${photo.exterior}  •  ${photo.interior}${photo.notes ? '  •  ' + photo.notes : ''}`;
+        }
+
+        async function deleteActiveLightboxPhoto() {
+            const photo = filteredPhotos[lightboxIndex];
+            if (!photo) return;
+            await deletePhotoRecord(photo.id);
+            photosList = photosList.filter(p => p.id !== photo.id);
+            runSearch();
+            if (filteredPhotos.length === 0) {
+                closeLightbox();
+            } else {
+                lightboxIndex = Math.min(lightboxIndex, filteredPhotos.length - 1);
+                updateLightboxView();
+            }
+            showToast('Photo deleted');
+        }
+
+        function shareCurrentPhoto() {
+            sharePhotoByIndex(lightboxIndex);
+        }
+
+        async function sharePhotoByIndex(idx) {
+            const photo = filteredPhotos[idx];
+            if (!photo) return;
+
+            const caption = `${photo.model} (${photo.trim}) — ${photo.exterior} with ${photo.interior}`;
+            const fileName = `${photo.model.replace(/\s+/g, '')}-${photo.trim.replace(/\s+/g, '')}.jpg`;
+
+            // Use native mobile share sheet (WhatsApp / AirDrop) when supported
+            if (navigator.share && navigator.canShare) {
+                try {
+                    const res = await fetch(photo.dataUrl);
+                    const blob = await res.blob();
+                    const file = new File([blob], fileName, { type: 'image/jpeg' });
+                    if (navigator.canShare({ files: [file] })) {
+                        await navigator.share({
+                            files: [file],
+                            title: caption,
+                            text: caption
+                        });
+                        return;
+                    }
+                } catch (e) {
+                    // Fallback to direct download if user cancels or browser blocks
+                }
+            }
+
+            // Desktop / Fallback: Direct high-res image download ready to drop into WhatsApp Web
+            const a = document.createElement('a');
+            a.href = photo.dataUrl;
+            a.download = fileName;
+            a.click();
+            showToast('Photo saved to device — ready to send on WhatsApp!');
+        }
+
+        // Keyboard & Touch Swipe Support in Lightbox
+        document.addEventListener('keydown', (e) => {
+            const lb = document.getElementById('lightbox-modal');
+            if (lb.classList.contains('hidden')) return;
+            if (e.key === 'ArrowRight') navigateLightbox(1);
+            if (e.key === 'ArrowLeft') navigateLightbox(-1);
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+        let touchStartX = 0;
+        const touchArea = document.getElementById('lightbox-touch-area');
+        touchArea.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        touchArea.addEventListener('touchend', (e) => {
+            const diff = e.changedTouches[0].screenX - touchStartX;
+            if (Math.abs(diff) > 45) {
+                navigateLightbox(diff < 0 ? 1 : -1);
+            }
+        }, { passive: true });
+
+        // ==========================================
+        // 8. TEAM ARCHIVE EXPORT / IMPORT & DRAG-DROP
+        // ==========================================
+        function openArchiveModal() {
+            document.getElementById('archive-modal').classList.remove('hidden');
+        }
+        function closeArchiveModal() {
+            document.getElementById('archive-modal').classList.add('hidden');
+        }
+
+        function exportArchive() {
+            const payload = {
+                app: 'MB-Egypt-Photo-Bank',
+                exportedAt: new Date().toISOString(),
+                photos: photosList
+            };
+            const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `MB-Egypt-Photos-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup file exported!');
+        }
+
+        function importArchive(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    const incoming = data.photos || [];
+                    const existingIds = new Set(photosList.map(p => p.id));
+                    let added = 0;
+                    for (const item of incoming) {
+                        if (!existingIds.has(item.id)) {
+                            item.searchIndex = buildSearchIndex(item);
+                            await putPhotoRecord(item);
+                            photosList.unshift(item);
+                            added++;
+                        }
+                    }
+                    runSearch();
+                    closeArchiveModal();
+                    showToast(`Imported ${added} new showroom photo${added === 1 ? '' : 's'}!`);
+                } catch (err) {
+                    showToast('Invalid archive file');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // Drag & Drop anywhere on screen to open upload modal immediately
+        window.addEventListener('dragover', (e) => e.preventDefault());
+        window.addEventListener('drop', (e) => {
+            e.preventDefault();
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+                openUploadModal(e.dataTransfer.files);
+            }
+        });
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast-banner');
+            document.getElementById('toast-message').textContent = msg;
+            el.classList.remove('opacity-0', 'translate-y-2');
+            el.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.remove('opacity-100', 'translate-y-0');
+                el.classList.add('opacity-0', 'translate-y-2');
+            }, 2500);
+        }
+
+        // Boot App
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initDB();
+            runSearch();
+        });
+    </script>
+</body>
+</html>
